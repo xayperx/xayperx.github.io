@@ -1,0 +1,182 @@
+<!-- ═══════════════════════════════════════════════════════════════════
+  ПАТЧ для index.html — три блока для вставки.
+  Каждый блок помечен: ЧТО ЗАМЕНИТЬ и НА ЧТО.
+════════════════════════════════════════════════════════════════════ -->
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+  БЛОК 1 — CSS (вставить внутрь <style> перед закрывающим </style>)
+══════════════════════════════════════════════════════════════════ -->
+<style>
+  /* ── Новые кнопки клавиатуры (математические функции) ── */
+  .kb-fns-calc { grid-template-columns: repeat(5, 1fr); }
+  .kb-btn-mat  { font-size: 12px; background: #7c3aed; color: #fff; border-color: #8b5cf6; }
+  .kb-btn-mat:hover { background: #6d28d9; }
+  .kb-btn-calc { font-size: 12px; background: #0369a1; color: #fff; border-color: #0ea5e9; }
+  .kb-btn-calc:hover { background: #0284c7; }
+
+  /* ── Модальное окно конструктора матриц ── */
+  #matrix-modal {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mmc-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.55); backdrop-filter: blur(3px);
+  }
+  .mmc-dialog {
+    position: relative; z-index: 1;
+    background: var(--color-background-primary, #fff);
+    border: 1px solid var(--color-border-secondary, #e5e7eb);
+    border-radius: 16px;
+    padding: 1.25rem;
+    width: min(460px, 95vw);
+    box-shadow: 0 24px 60px rgba(0,0,0,.25);
+    display: flex; flex-direction: column; gap: 14px;
+    font-family: var(--font-sans, sans-serif);
+  }
+  .mmc-header {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .mmc-title {
+    font-size: 15px; font-weight: 700;
+    color: var(--color-text-primary, #111);
+    letter-spacing: -.01em;
+  }
+  .mmc-close {
+    width: 28px; height: 28px; border: none; background: transparent;
+    font-size: 20px; line-height: 1; cursor: pointer;
+    color: var(--color-text-tertiary, #9ca3af);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    transition: background .12s, color .12s;
+  }
+  .mmc-close:hover { background: var(--color-background-danger, #fee2e2); color: #dc2626; }
+
+  .mmc-size-row {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .mmc-size-label {
+    font-size: 12px; color: var(--color-text-secondary, #6b7280);
+    white-space: nowrap; margin-right: 4px;
+  }
+  .mmc-size-btn {
+    padding: 5px 12px; border-radius: 20px; border: 1px solid var(--color-border-secondary, #e5e7eb);
+    background: transparent; font-size: 12px; cursor: pointer;
+    color: var(--color-text-secondary, #6b7280);
+    transition: all .12s; font-family: var(--font-mono, monospace);
+  }
+  .mmc-size-btn:hover { border-color: #6366f1; color: #6366f1; }
+  .mmc-size-btn.active {
+    background: #6366f1; color: #fff; border-color: #6366f1;
+  }
+
+  .mmc-grid-wrap {
+    display: grid; gap: 8px;
+    padding: 12px;
+    background: var(--color-background-secondary, #f9fafb);
+    border-radius: 10px;
+    border: 1px solid var(--color-border-tertiary, #f3f4f6);
+  }
+  .mmc-cell {
+    width: 100%; padding: 8px 6px;
+    border: 1.5px solid var(--color-border-secondary, #e5e7eb);
+    border-radius: 7px;
+    font-family: var(--font-mono, monospace); font-size: 14px;
+    text-align: center;
+    background: var(--color-background-primary, #fff);
+    color: var(--color-text-primary, #111);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .mmc-cell:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,.2);
+  }
+  .mmc-cell-error { border-color: #ef4444 !important; background: #fff5f5; }
+
+  .mmc-preview {
+    font-family: var(--font-mono, monospace); font-size: 12px;
+    color: var(--color-text-secondary, #6b7280);
+    background: var(--color-background-secondary, #f9fafb);
+    border-radius: 8px; padding: 8px 12px;
+    overflow-x: auto; white-space: nowrap;
+    border: 1px dashed var(--color-border-secondary, #e5e7eb);
+    min-height: 32px;
+  }
+  .mmc-footer {
+    display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap;
+  }
+  .mmc-error-msg {
+    flex: 1; font-size: 11px; color: #dc2626;
+    padding: 4px 8px; background: #fee2e2; border-radius: 6px;
+  }
+  .mmc-btn-cancel {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--color-border-secondary, #e5e7eb);
+    background: transparent; cursor: pointer; font-size: 13px;
+    color: var(--color-text-secondary, #6b7280);
+    transition: all .12s; font-family: var(--font-sans, sans-serif);
+  }
+  .mmc-btn-cancel:hover { border-color: var(--color-border-primary); color: var(--color-text-primary, #111); }
+  .mmc-btn-insert {
+    padding: 8px 20px; border-radius: 8px; border: none;
+    background: #6366f1; color: #fff; cursor: pointer; font-size: 13px; font-weight: 600;
+    transition: background .12s; font-family: var(--font-sans, sans-serif);
+  }
+  .mmc-btn-insert:hover { background: #4f46e5; }
+
+  /* Чип для матриц (уже есть, но добавляем calc-chip) */
+  .ex-chip.mat-chip  { color: #7c3aed; border-color: #c4b5fd; }
+  .ex-chip.calc-chip { color: #0369a1; border-color: #7dd3fc; }
+</style>
+
+<!-- ══════════════════════════════════════════════════════════════════
+  БЛОК 2 — НОВЫЕ КНОПКИ КЛАВИАТУРЫ
+  Найти: строку с <div class="kb-sep"></div> перед <div>Действия</div>
+  Вставить ПЕРЕД ней весь этот блок:
+══════════════════════════════════════════════════════════════════ -->
+
+      <div class="kb-sep"></div>
+
+      <div>
+        <div class="kb-label">Вычисления</div>
+        <div class="kb-group kb-fns-calc">
+          <!-- Интеграл -->
+          <button class="kb-btn kb-btn-calc"
+                  data-tpl="integrate(, x)" data-cursor="10"
+                  title="Неопределённый интеграл">∫ dx</button>
+          <!-- Определённый интеграл -->
+          <button class="kb-btn kb-btn-calc"
+                  data-tpl="integrate(, x, 0, 1)" data-cursor="10"
+                  title="Определённый интеграл от 0 до 1">∫ₐᵇ</button>
+          <!-- Производная -->
+          <button class="kb-btn kb-btn-calc"
+                  data-tpl="derivative(, x)" data-cursor="11"
+                  title="Производная по x">d/dx</button>
+          <!-- Степень -->
+          <button class="kb-btn kb-grey"
+                  data-insert="^"
+                  title="Степень">^n</button>
+          <!-- Логарифм -->
+          <button class="kb-btn kb-btn-calc"
+                  data-tpl="log(, 10)" data-cursor="4"
+                  title="Логарифм по основанию">logₐ</button>
+        </div>
+      </div>
+
+      <div class="kb-sep"></div>
+
+      <div>
+        <div class="kb-label">Матрицы</div>
+        <div class="kb-group" style="grid-template-columns: repeat(3, 1fr)">
+          <!-- Открывает визуальный конструктор -->
+          <button class="kb-btn kb-btn-mat"
+                  data-action="matrix"
+                  title="Визуальный конструктор матриц">⊞ Матрица</button>
+          <button class="kb-btn kb-btn-mat"
+                  data-tpl="det([[]])" data-cursor="6"
+                  title="Определитель">det(A)</button>
+          <button class="kb-btn kb-btn-mat"
+                  data-tpl="inv([[]])" data-cursor="6"
+                  title="Обратная матрица">A⁻¹</button>
+        </div>
+      </div>
